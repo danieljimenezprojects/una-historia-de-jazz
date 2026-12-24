@@ -1,0 +1,6 @@
+# Se quedan en este ordenador: el original y las notas de trabajo, con nombres reales
+original/
+.claude/
+revision/
+APRENDER.md
+.DS_Store

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1a1c">
+<title>Una historia de Jazz</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="obra/obra.css">
+</head>
+<body class="titulo">
+<canvas id="cuadro" role="img" tabindex="-1" aria-label="Pintura: la barra de un local de jazz"></canvas>
+<div id="restos" aria-hidden="true"></div>
+<p id="frase" aria-hidden="true"></p>
+<p id="voz" class="oculto" aria-live="polite"></p>
+<main id="titulo"><h1>Una historia de Jazz</h1><button id="entrar" type="button">entrar</button><button id="callado" type="button">sin sonido</button></main>
+<div id="ventanas" role="group" aria-label="Dieciséis ventanas" hidden></div>
+<section id="texto" aria-label="El texto del capítulo" tabindex="-1" hidden></section>
+<nav aria-label="Lectura"><button class="menor" id="leer" type="button" aria-expanded="false" aria-controls="texto">leer</button><button class="menor" id="pausa" type="button">pausa</button><button class="menor" id="calle" type="button" hidden>otro capítulo</button></nav>
+<script src="js/historia.js"></script>
+<script src="obra/sonido.js"></script>
+<script src="obra/escena.js"></script>
+<script src="obra/capitulo-9.js"></script>
+<script src="obra/capitulo-12.js"></script>
+<script src="obra/guion.js"></script>
+<script src="obra/obra.js"></script>
+<script src="obra/pintura.js"></script>
+</body>
+</html>

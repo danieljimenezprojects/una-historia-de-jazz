@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12</title>
+<style>
+html,body{margin:0;height:100%;background:#1d1a1c;overflow:hidden}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#frase{position:fixed;inset:max(5vh,env(safe-area-inset-top)) 24px auto;margin:0 auto;max-width:36em;text-align:center;text-wrap:balance;font:clamp(20px,1.1vw + 14px,29px)/1.42 Georgia,serif;color:#fff3d8;text-shadow:0 0 3px #060a14,0 1px 9px #060a14,0 0 26px #060a14;pointer-events:none;transition:opacity 1.1s,transform 1.6s ease-in,filter 1.4s}
+#frase span{opacity:0;transition:opacity .9s}
+#frase span.ya{opacity:1}
+#frase.cae{opacity:0;transform:translateY(34px) scaleY(1.12);filter:blur(5px)}
+.menor{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));min-width:44px;min-height:44px;padding:0 14px;border:0;background:none;color:#f3dcb0;font:italic 17px Georgia,serif;text-shadow:0 1px 6px #0b1420,0 0 2px #0b1420;cursor:pointer}
+button:focus-visible{outline:2px solid #f3dcb0;outline-offset:-4px}
+#texto{position:fixed;inset:0 auto 0 0;box-sizing:border-box;width:min(40vw,33em);overflow:auto;padding:44px 72px 84px 30px;background:linear-gradient(90deg,#0a0f18f0 84%,#0a0f1800);color:#f6ead0;font:19px/1.62 Georgia,serif;scrollbar-width:none}
+#texto[hidden]{display:none}
+#texto p{margin:0 0 1em}
+#texto a{color:#b3ab9b;text-decoration:none;transition:color .8s}
+#texto a:hover{color:#fff3d8}
+#texto a[aria-current]{color:#fff3d8;text-shadow:0 0 18px #ffb84a99}
+#texto a:focus-visible{outline:2px solid #f3dcb0;outline-offset:2px}
+.leyendo #frase{opacity:0}
+#leer{z-index:2}
+@media (orientation:portrait){#texto{inset:auto 0 calc(62px + env(safe-area-inset-bottom));width:auto;height:36dvh;padding:30px 24px 20px;font-size:18px;background:linear-gradient(#0a0f1800,#0a0f18f0 26px)}
+.leyendo::after{content:'';position:fixed;inset:auto 0 0;height:calc(62px + env(safe-area-inset-bottom));background:#0a0f18}#oir{z-index:2}}
+@media (prefers-reduced-motion:reduce){#frase.cae{transform:none;filter:none}}
+</style>
+</head>
+<body>
+<canvas id="cuadro" role="img" aria-label="Oviedo de noche, lloviendo"></canvas>
+<p id="frase" aria-hidden="true"></p>
+<button class="menor" id="leer" type="button" aria-expanded="false" aria-controls="texto">leer</button>
+<section id="texto" aria-label="Capítulo 12, texto completo" tabindex="-1" hidden></section>
+<script src="../../js/historia.js"></script>
+<script src="../sonido.js"></script>
+<script src="../paseo/escena.js"></script>
+<script src="capitulo.js"></script>
+<script src="../paseo/pintura.js"></script>
+</body>
+</html>

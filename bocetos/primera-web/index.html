@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una historia de Jazz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-hilo="noche">
+<canvas id="lluvia" aria-hidden="true"></canvas>
+<nav id="barra" aria-label="Navegación">
+  <a href="#/">Portada</a>
+  <a href="#/partitura">Partitura</a>
+  <a href="#/cenizas">Cenizas <span id="cuenta"></span></a>
+  <button id="sonido" type="button" aria-pressed="false">Sonido: no</button>
+</nav>
+<main id="vista" tabindex="-1"></main>
+<p id="aviso" role="status"></p>
+<script src="../../js/historia.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/lluvia.js"></script>
+<script src="js/escenas.js"></script>
+<script src="js/juegos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+html,body{margin:0;height:100%;background:#1d1a1c;overflow:hidden;font-family:Georgia,serif}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;outline:0;-webkit-user-select:none;user-select:none}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#frase{position:fixed;inset:max(5vh,env(safe-area-inset-top)) 24px auto;margin:0 auto;width:fit-content;max-width:min(36em,calc(100vw - 48px));text-align:center;text-wrap:balance;font:clamp(20px,1.1vw + 14px,29px)/1.42 Georgia,serif;color:#fff3d8;text-shadow:0 0 3px #060a14,0 1px 3px #060a14,0 1px 9px #060a14,0 0 26px #060a14;transition:opacity 1s,transform 1.5s ease-in,filter 1.3s,color .5s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:default}
+#frase span{opacity:0;transition:opacity .8s}
+#frase span.ya{opacity:1}
+#frase.cae{opacity:0;transform:translateY(34px) scaleY(1.12);filter:blur(5px)}
+.clara #frase{color:#1c1424;text-shadow:0 0 2px #fff6e2,0 0 5px #fff6e2,0 0 12px #fff6e2,0 0 26px #fff6e2}
+.clara #frase.ceniza,.clara #frase.seca{color:#6d6468}
+#frase.queda{transition-duration:3.4s,4.6s,3.6s,2s}
+#frase.queda.cae,#frase.ceniza,#frase.seca{color:#c3bcb2}
+#frase.seca span{transition:none}
+#frase{filter:grayscale(var(--h,0)) brightness(calc(1 - var(--h,0)*.28))}
+/* lo retenido se queda en el cuadro, gris y quieto */
+#restos{position:fixed;inset:auto 24px max(74px,calc(60px + env(safe-area-inset-bottom)));display:flex;flex-direction:column;gap:9px;max-width:62em;margin:0 auto;pointer-events:none}
+#restos p{margin:0;max-width:30em;font:italic 16px/1.4 Georgia,serif;color:#cfc8bd;opacity:.8;text-shadow:0 0 3px #060a14,0 1px 7px #060a14}
+#restos p:nth-child(even){align-self:flex-end;text-align:right}
+button{font-family:inherit;cursor:pointer;color:#f3dcb0;background:none;border:0;text-shadow:0 1px 6px #0b1420,0 0 2px #0b1420}
+button:focus-visible{outline:2px solid #f3dcb0;outline-offset:-3px}
+nav{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:2;display:flex}
+.menor{min-width:44px;min-height:44px;padding:0 14px;font-style:italic;font-size:17px;opacity:.9}
+.titulo nav,.calle #leer,.calle #pausa,[hidden]{display:none!important}
+#titulo{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12vh;pointer-events:none}
+#titulo h1{margin:0 20px 5vh;font:400 clamp(38px,6.4vw,92px)/1.05 Georgia,serif;letter-spacing:-.015em;text-align:center;text-wrap:balance;color:#fff3d8;text-shadow:0 0 4px #14080c,0 2px 18px #14080c,0 0 50px #14080c}
+#titulo button{pointer-events:auto;min-height:48px;padding:0 26px;font-size:24px;font-style:italic}
+#titulo #callado{font-size:17px;opacity:.85}
+#ventanas button{position:fixed;padding:0;border-radius:2px}
+#ventanas button:hover{outline:2px solid #f3dcb0;outline-offset:3px}
+#ventanas button:focus-visible{outline:3px solid #fff3d8;outline-offset:3px}
+#ventanas #olvidar{inset:auto 14px max(58px,calc(58px + env(safe-area-inset-bottom))) auto;min-height:44px;padding:0 14px;font-style:italic;font-size:15px;opacity:.85}
+.calle #frase{top:auto;bottom:max(112px,17vh);pointer-events:none;font-size:20px}
+#texto{position:fixed;inset:0 auto 0 0;box-sizing:border-box;width:min(40vw,33em);overflow:auto;padding:44px 72px 84px 30px;background:linear-gradient(90deg,#0a0f18f0 84%,#0a0f1800);color:#f6ead0;font:19px/1.62 Georgia,serif;scrollbar-width:none}
+#texto p{margin:0 0 1em}
+#texto a{color:#b3ab9b;text-decoration:none;transition:color .8s}
+#texto a:hover{color:#fff3d8}
+#texto a[aria-current]{color:#fff3d8;text-shadow:0 0 18px #ffb84a99}
+#texto a.ceniza{font-style:italic;color:#8f8a84}
+#texto a:focus-visible{outline:2px solid #f3dcb0;outline-offset:2px}
+#texto .pie{margin-top:2.4em;font-size:15px;font-style:italic;color:#a59c8c}
+.leyendo #frase,.leyendo #restos{opacity:0;pointer-events:none}
+@media (orientation:portrait){#texto{inset:auto 0 calc(62px + env(safe-area-inset-bottom));width:auto;height:40dvh;padding:30px 24px 20px;font-size:18px;background:linear-gradient(#0a0f1800,#0a0f18f0 26px)}
+.leyendo::after{content:'';position:fixed;inset:auto 0 0;height:calc(62px + env(safe-area-inset-bottom));background:#0a0f18}#oir{z-index:2}#restos p{font-size:15px}.calle #frase{bottom:112px;font-size:18px}}
+@media (prefers-reduced-motion:reduce){#frase.cae{transform:none;filter:none}}
+.clara nav button,.clara #oir{color:#2a1a20!important;text-shadow:0 0 3px #fff6e2,0 0 8px #fff6e2!important}
+#cuadro{transition:opacity .6s}
+.pausa #cuadro{opacity:.62}
