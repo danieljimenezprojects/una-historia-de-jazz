@@ -69,14 +69,14 @@ const Obra = (() => {
   let api = null;
   function entrar(k, desde = 0, salto) {
     pausar(false); pendiente = null; // si se salta justo al acabar un capítulo, el siguiente ya no espera
-    corta?.abort(); corta = new AbortController(); dir?.sale?.(); dir = null; c = k; G = GUION[k]; FR = parrafos(k).flatMap(partir(k)); n = desde - 1; pasada[k] = (pasada[k] || 0) + 1; ruta = 'obra'; dichos.clear(); document.body.classList.remove('titulo', 'calle'); enCalle = false; ventanas.hidden = true; titulo.hidden = true; bCalle.textContent = 'otro capítulo'; bCalle.hidden = true;
-    llenar(); posos(); if (k === 1 || k === 17) Escena.GOTAS.forEach(g => { g.viva = 1; }); if (k === 3) Escena.PECAS.forEach(p => { p.vista = 0; });
+    corta?.abort(); corta = new AbortController(); dir?.sale?.(); dir = null; const sigue = c === 17 && k === 1 && desde > 0; manoPuesta = toco = false; c = k; G = GUION[k]; FR = parrafos(k).flatMap(partir(k)); n = desde - 1; pasada[k] = (pasada[k] || 0) + 1; ruta = 'obra'; dichos.clear(); document.body.classList.remove('titulo', 'calle'); enCalle = false; ventanas.hidden = true; titulo.hidden = true; bCalle.textContent = 'otro capítulo'; bCalle.hidden = true;
+    llenar(); posos(); if (!sigue && (k === 1 || k === 17)) Escena.GOTAS.forEach(g => { g.viva = 1; }); if (k === 3) Escena.PECAS.forEach(p => { p.vista = 0; });
     const l = lugar(k === 12 && desde ? 9 : G.lugar), modo = salto ? 2 : G.entra === 'corte' ? 2 : 0; for (const x of Object.keys(E)) delete E[x]; E.vuelta = mem.vueltas ? 1 : 0; E.rastro = mem.vueltas && k === 1 ? 1 : 0;
-    if (Escena.donde() !== l || G.entra === 'corte') api.llegar(l, modo); cv.style.transform = '';
+    if (Escena.donde() !== l || G.entra === 'corte' && !sigue) api.llegar(l, modo); cv.style.transform = '';
     const F = window.CAPITULOS[k]; if (F) { seco = false; cielo = -1; para = 0; caja.replaceChildren(); dir = F({ quieto, frases: FR, caja, cuadro: cv, desde, decir, cae, senalar, fin, leyendo: () => !hoja.hidden, oye: (x, e, f) => x.addEventListener(e, f, { signal: corta.signal }) }); }
     else { n = desde - 1; if (desde) siguiente(true); else { Object.assign(E, G.e); aplicar(-1); caja.className = 'cae'; falta = G.entra === 'corte' ? 1 : 2.6; } }
   }
-  function fin() { if (c < 17 && !mem.leidos.includes(c)) { mem.leidos.push(c); } if (c === 16) mem.vueltas++; guardar(); if (c >= 17) { caja.classList.remove('cae'); mem.c = 1; mem.n = 0; guardar(); return; } const k = c + 1; pendiente = { k, en: k === 17 ? 4.5 : GUION[k].entra === 'corte' ? .9 : .5 }; caja.classList.add('cae'); }
+  function fin() { if (c < 17 && !mem.leidos.includes(c)) { mem.leidos.push(c); } if (c === 16) mem.vueltas++; guardar(); if (c >= 17) { mem.c = 1; mem.n = 0; guardar(); pendiente = { k: 1, desde: FR.length, en: 4 }; caja.classList.add('cae'); return; } /* la vuelta es el primer párrafo: el relato sigue desde ahí, sin corte */ const k = c + 1; pendiente = { k, en: k === 17 ? 2.5 : GUION[k].entra === 'corte' ? .9 : .5 }; caja.classList.add('cae'); }
   let pendiente = null;
 
   // LA PAUSA: todo se queda como está, hasta la lluvia. Desde aquí se sale a la calle
@@ -105,7 +105,7 @@ const Obra = (() => {
     paso(dt, a) { api = a; if (!arrancada) { arrancada = true; if (P.has('c')) { mem.visita++; entrar(+P.get('c'), +P.get('frase') || 0, true); } }
       reloj += dt; for (const p of palabras) if (reloj >= p.en) p.s.classList.add('ya');
       if (apretada && !apretada.hecho) { const h = (performance.now() - apretada.t) / 900; caja.style.setProperty('--h', Math.min(1, h)); if (h >= 1) { apretada.hecho = true; retener(); } }
-      if (pendiente && (pendiente.en -= dt) <= 0) { const k = pendiente.k; pendiente = null; entrar(k); return; }
+      if (pendiente && (pendiente.en -= dt) <= 0) { const { k, desde } = pendiente; pendiente = null; entrar(k, desde); return; }
       document.body.classList.toggle('clara', !dir && !enCalle && CLARAS.has(Escena.donde()) && !(E.tarde > .45)); // de día se escribe con tinta
       if (dir) return dir.paso(dt, a); quietud += dt;
       for (const k of new Set([...Object.keys(E), ...Object.keys(metas)])) if (!/^(aqui|vuelta|rastro)$/.test(k)) { const v = E[k] || 0, m = metas[k] || 0; if (v !== m) E[k] = Math.abs(m - v) < .004 ? m : ['rueda', 'campo', 'tarde', 'piel'].includes(k) ? v + Math.sign(m - v) * Math.min(Math.abs(m - v), dt * prisa * .55) : v + (m - v) * (1 - Math.exp(-dt * prisa * 2.2)); }
@@ -125,7 +125,7 @@ const Obra = (() => {
 
   // LAS MANOS
   let apretada = null, ini = null;
-  const avanzar = () => { if (ruta === 'titulo') return empezar(true); if (enCalle) return; if (parado) return pausar(false); if (dir) return dir.avanzar(); if (pendiente) { pendiente.en = 0; return; } if (manoPuesta && !toco) { return; } if (falta < Infinity && espera - falta > .5 || n < 0) falta = Math.min(falta, .35); };
+  const avanzar = () => { if (ruta === 'titulo') return empezar(true); if (enCalle) return; if (parado) return pausar(false); if (dir) return dir.avanzar(); if (pendiente) { pendiente.en = 0; return; } if (falta < Infinity && espera - falta > .5 || n < 0) falta = Math.min(falta, .35); };
   addEventListener('pointerdown', e => { if (e.target !== cv && !caja.contains(e.target)) return; ini = { x: e.clientX, y: e.clientY, t: performance.now() }; if (caja.contains(e.target) && !enCalle && !parado) apretada = { t: performance.now() }; });
   addEventListener('pointerup', e => { const h = apretada?.hecho; apretada = null; caja.style.setProperty('--h', 0); if (ini && !h && performance.now() - ini.t < 380 && Math.hypot(e.clientX - ini.x, e.clientY - ini.y) < 10) { if (!parado) charco(e); avanzar(); } ini = null; });
   addEventListener('pointercancel', () => { apretada = ini = null; }); caja.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -136,7 +136,7 @@ const Obra = (() => {
   addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') { if (!hoja.hidden) { abrir(false); bLeer.focus(); } else if (enCalle) calle(false); else pausar(!parado); return; }
     if (enCalle) { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: Escena.vertical() ? 4 : 8, ArrowUp: Escena.vertical() ? -4 : -8 }[e.key], i = [...ventanas.children].indexOf(document.activeElement); if (d && i >= 0) { e.preventDefault(); ventanas.children[Math.max(0, Math.min(16, i + d))].focus(); } return; }
     if (e.key.toLowerCase() === 'p' && !e.repeat) return pausar(!parado); if (e.key.toLowerCase() === 'c' && !e.repeat) return parado || retener(); if ([' ', 'Enter'].includes(e.key) && e.target.closest?.('button,a')) return;
-    if ([' ', 'ArrowRight', 'Enter'].includes(e.key)) { e.preventDefault(); if (e.repeat) return dir?.tecla?.(true); if (manoPuesta && !toco && c === 17 && n === FR.findIndex(f => f.includes('Pasé la mano'))) { toco = true; falta = 9; return; } avanzar(); } else if (e.key === 'ArrowLeft') { const k = dir?.n ? dir.n() : n; if (k > 0 && (c !== 9 || !hoja.hidden)) ir(k - 1); } });
+    if ([' ', 'ArrowRight', 'Enter'].includes(e.key)) { e.preventDefault(); if (e.repeat) return dir?.tecla?.(true); avanzar(); } else if (e.key === 'ArrowLeft') { const k = dir?.n ? dir.n() : n; if (k > 0 && (c !== 9 || !hoja.hidden)) ir(k - 1); } });
   addEventListener('keyup', () => dir?.tecla?.(false));
   bLeer.onclick = () => abrir(hoja.hidden); bCalle.onclick = () => calle(!enCalle); bPausa.onclick = () => pausar(!parado);
 

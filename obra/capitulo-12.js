@@ -23,8 +23,8 @@
 
   function siguiente(api, forzar) {
     if (n + 1 >= FRASES.length) { falta = Infinity; O.fin(); return; }
-    if (n + 1 === MANO && !dada && !forzar) { // aquí se espera a quien lee, pero nunca más de siete segundos
-      const a = apoyo(); aguarda += .05; if (!a && aguarda < 7) { falta = .05; return; }
+    if (n + 1 === MANO && !dada && !forzar) { // un respiro: si quien lee tiene la mano quieta, llega ahí; si no, llega sola
+      const a = apoyo(); aguarda += .05; if (!a && aguarda < 1) { falta = .05; return; }
       dar(a); }
     n++; if (n === 1 && Escena.donde() !== 9) api.llegar(9);
     const f = FRASES[n], dura = Math.max(4.6, 2 + f.length * .066); falta = espera = dura + (n === MANO ? 2.5 : n === INSTANTES ? 1.5 : 0); meta = aprieta(n);
