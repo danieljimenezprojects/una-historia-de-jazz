@@ -42,5 +42,5 @@ const GUION = {
   ['El violín apareció', { e: { violin: 1 }, lento: .5 }], ['Martín es la primera', { lugar: 'cafe', e: { sinTomas: 1, hielo: .55, frio: 1 }, s: { sala: .3, cristal: .3 } }], ['Siempre paga él', { e: { cuenta: 1, baja2: 1 }, pausa: 1 }], ['Mi corazón está caliente', { e: { hielo: .7 }, s: { sala: .1, pulso: .3, calma: 1, cristal: .2 } }], ['Es curioso, pero', { lugar: 'secos', e: { violin: 0 }, s: { viento: .12 } }],
   ['¡Hasta siempre, Oviedo!', { lugar: 5, e: { hielo: .6 }, s: { viento: .07 }, seco: 1, pausa: 1.6 }], ['¡Hasta siempre, Tomás!', { pausa: 1.6 }], ['¡Hasta siempre, Candela!', { pausa: 5, e: { hielo: .9 } }]] },
 // La vuelta: el primer párrafo del 1, tal cual. La mano es la de quien lee
-17: { entra: 'corte', lugar: 'barra', s: {}, m: [['El sonido de una coctelera', { hace: () => Oir.coctelera(12), s: { banda: .3, cristal: .35 } }], ['Pasé la mano', { espera: 6, seca: 1, s: { banda: .5, cristal: .6 } }]] },
+17: { entra: 'corte', lugar: 'barra', s: {}, m: [['El sonido de una coctelera', { hace: () => Oir.coctelera(12), s: { banda: .3, cristal: .35 } }], ['Pasé la mano', { espera: 14, seca: 1, s: { banda: .5, cristal: .6 } }]] },
 };
