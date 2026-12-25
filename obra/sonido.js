@@ -1,6 +1,6 @@
 // EL OÍDO. Todo se genera en el momento: no hay grabaciones ni melodías ajenas.
 // Oir.seguir({...}) dice qué se oye ahora; cada valor va de 0 a 1 y se desliza hasta el nuevo.
-//   lluvia, tejado (gotas cercanas), sala (voces, tazas y trío), cristal (0 cerrado, 1 dentro),
+//   lluvia, tejado (gotas cercanas), sala (la gente y las tazas), banda (el trío), cristal (0 cerrado, 1 dentro),
 //   violin, campana, trafico, pasos, pulso, tension (cuerdas que suben y no resuelven)
 const crearSonido = (ctx, salida = ctx.destination) => {
   const az = (a, b) => a + Math.random() * (b - a), uno = l => l[Math.random() * l.length | 0], hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -50,14 +50,43 @@ const crearSonido = (ctx, salida = ctx.destination) => {
     if (i % 8 < 5) [0, .66].forEach((s, k) => { const m = frase[(i % 8 * 2 + k) % 6]; if (m && Math.random() < .8) tecla(t + s * b + az(-.012, .02), m + (Math.random() < .12 ? 12 : 0), az(.05, .085), az(.5, 1.5)); });
     return b;
   }
-  // Voces: sílabas sin palabras, a varias distancias
-  const GENTE = [[108, -.6, .5], [132, .5, .45], [196, .15, .4], [172, -.2, .3], [118, .75, .3]].map(([f, x, v]) => ({ f, v, a: lado(C.sala, x) }));
-  function silaba(p, t) {
-    const d = az(.09, .24), f = p.f * az(.88, 1.2), o = ctx.createOscillator(), g = gan(0, p.a); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * az(.86, 1.05), t + d);
-    o.connect(fil('bandpass', az(320, 720), 4, g)); o.connect(fil('bandpass', az(1000, 2000), 6, gan(.35, g))); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p.v * .11, t + d * .3); g.gain.linearRampToValueAtTime(0, t + d); o.start(t); o.stop(t + d + .02);
-    return Math.random() < .12 ? az(.8, 3.6) : d + az(.01, .07);
+  // Las voces: once personas que hablan a la vez, al fondo de una sala. Se calculan una vez, muestra a muestra, y dan vueltas.
+  // Cada una tiene su garganta, su boca que pasa de una vocal a otra sin saltos, su aire y sus silencios. Ninguna está cerca: solo se oye que hay gente
+  const HZ = 22050, VUELTA = 15, corro = ctx.createBuffer(2, HZ * VUELTA, HZ), VOCALES = [[730, 1250, 2500], [470, 1850, 2550], [310, 2150, 2850], [480, 900, 2450], [340, 780, 2350], [560, 1500, 2500]];
+  function hablar(quien) {
+    const N = HZ * VUELTA, grave = quien % 2 === 0, base = grave ? az(92, 128) : az(165, 215), boca = grave ? 1 : 1.15, x = az(.12, .88), izq = Math.cos(x * 1.5708), der = Math.sin(x * 1.5708), cerca = az(.45, 1), I = corro.getChannelData(0), D = corro.getChannelData(1);
+    const y1 = [0, 0, 0], y2 = [0, 0, 0], F = [500, 1400, 2500], A = [0, 0, 0], B = [0, 0, 0], G = [.8, .75, .32]; let fase = 0, s1 = 0, s2 = 0, fuerza = 0, i = az(0, 2.5) * HZ | 0, tono = base; const fin = i + N - HZ * 3; let deriva = 0, soplo = 0;
+    while (i < fin) {
+      const silabas = 4 + Math.random() * 13 | 0, animo = az(.92, 1.14), pregunta = Math.random() < .2;
+      for (let s = 0; s < silabas && i < fin; s++) {
+        const ultima = s === silabas - 1, largo = (ultima ? az(.24, .38) : az(.13, .23)) * HZ | 0, v = uno(VOCALES), acento = Math.random() < .3 ? 1.35 : az(.6, 1), sorda = Math.random() < .3, k = s / silabas;
+        const meta = base * animo * (1.14 - .26 * k + (acento > 1 ? .08 : 0) + (pregunta && ultima ? .28 : 0));
+        for (let j = 0; j < largo; j++, i++) {
+          const u = j / largo, golpe = acento * (ultima ? 1 - u : 1) * (.22 + .78 * Math.sin(Math.PI * Math.min(1, u * 1.08)) ** .8);
+          fuerza += (golpe - fuerza) * .0022; tono += (meta - tono) * .00045; deriva += (Math.random() - .5) * .02 - deriva * .0004;
+          if (!(j & 31)) for (let q = 0; q < 3; q++) { F[q] += (v[q] * boca - F[q]) * .022; const R = Math.exp(-Math.PI * (90 + q * 55) / HZ); A[q] = 2 * R * Math.cos(6.2832 * F[q] / HZ); B[q] = -R * R; }
+          fase += tono * (1 + deriva * .02) / HZ; if (fase >= 1) fase -= 1;
+          // la cuerda vocal se abre despacio y se cierra deprisa; lo demás es aire
+          const pliegue = fase < .62 ? Math.sin(Math.PI * fase / .62) ** 2 * fase * 1.6 : 0, aire = Math.random() * 2 - 1; soplo += ((sorda && u < .3 ? .5 : .07) - soplo) * .004;
+          const fuente = (pliegue - .24) * (sorda && u < .22 ? .15 : 1) + aire * soplo; let suma = 0;
+          for (let q = 0; q < 3; q++) { const y = fuente * (1 - Math.sqrt(-B[q])) * 6 + A[q] * y1[q] + B[q] * y2[q]; y2[q] = y1[q]; y1[q] = y; suma += y * G[q]; }
+          s1 += (suma * fuerza - s1) * .42; s2 += (s1 - s2) * (.2 + .3 * cerca); const m = s2 * cerca, n = i % N; I[n] += m * izq; D[n] += m * der;
+        }
+      }
+      // un silencio: escucha, o bebe. La voz se apaga, no se corta
+      const calla = (Math.random() < .3 ? az(1.6, 3.6) : az(.3, .9)) * HZ | 0, cola = Math.min(calla, HZ * .12 | 0); for (let j = 0; j < cola; j++) { let suma = 0; for (let q = 0; q < 3; q++) { const y = A[q] * y1[q] + B[q] * y2[q]; y2[q] = y1[q]; y1[q] = y; suma += y * G[q]; } fuerza *= .999; s1 += (suma * fuerza - s1) * .42; s2 += (s1 - s2) * (.2 + .3 * cerca); const m = s2 * cerca * (1 - j / cola), n = (i + j) % N; I[n] += m * izq; D[n] += m * der; }
+      i += calla;
+    }
   }
-  const taza = t => { const p = lado(C.sala, az(-.7, .7)), f = az(2100, 3400); [1, 1.52, 2.31].forEach((k, i) => tono(p, t, f * k, .03 / (i + 1), .002, .35 / (i + 1))); return az(3, 9); };
+  const VOCES = .08; // cuánto se oye a la gente: siempre por debajo del trío
+  // La sala: paredes cercanas y mucha ropa. Junta las voces hasta que dejan de ser de nadie
+  const paredes = ctx.createConvolver(), np = ctx.sampleRate * .7 | 0, ip = ctx.createBuffer(2, np, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ip.getChannelData(c); let p = 0; for (let i = 0; i < np; i++) { p += ((Math.random() * 2 - 1) - p) * .3; d[i] = p * Math.exp(-i / np * 6.5); } } paredes.buffer = ip;
+  const gente = gan(0, C.sala), tibio = fil('highpass', 300, .5, fil('lowpass', 2300, .3, gente)); paredes.connect(gan(.5, tibio));
+  // De una en una, para no detener la pintura mientras se calculan
+  const listo = (async () => { for (let q = 0; q < 11; q++) { hablar(q); await new Promise(ya => setTimeout(ya, 30)); }
+    let e = 0; for (let c = 0; c < 2; c++) for (const v of corro.getChannelData(c)) e += v * v; const vivo = .1 / Math.sqrt(e / corro.length / 2);
+    const f = ctx.createBufferSource(); f.buffer = corro; f.loop = true; f.connect(gan(.4, tibio)); f.connect(paredes); f.start(0, Math.random() * VUELTA); gente.gain.setTargetAtTime(vivo * VOCES, ctx.currentTime, 1); })();
+  const taza = t => { const p = lado(C.sala, az(-.7, .7)), f = az(2100, 3400); [1, 1.52, 2.31].forEach((k, i) => tono(p, t, f * k, .016 / (i + 1), .002, .35 / (i + 1))); return az(3, 9); };
   // El violín: frases largas, con aire entre ellas. Nunca repite
   let grado = 4; const ARCO = [50, 55, 57, 58, 62, 64, 65, 67, 69, 70, 74, 76, 77];
   // La caja de madera: una resonancia hecha de muchas pequeñas, que el vibrato va despertando
@@ -113,7 +142,7 @@ const crearSonido = (ctx, salida = ctx.destination) => {
   const alivio = () => { const t = ctx.currentTime + .5; [[38, .16], [45, .1], [54, .07], [57, .06], [64, .045], [69, .03]].forEach(([m, v], i) => { aliento(todo, t + i * .13, m, 6.5, v, 1.3); aliento(eco, t + i * .13, m, 6, v * .5, 1.3); }); };
 
   // El reloj de cada voz: se escribe un poco por delante de lo que suena
-  const voces = [['banda', compas], ['pajaros', trino], ...GENTE.map(p => ['sala', t => silaba(p, t)]), ['sala', taza], ['violin', arco], ['campana', bronce], ['tejado', gota], ['trafico', coche], ['pasos', zancada], ['pulso', latido]].map(([k, f]) => ({ k, f, t: -1 }));
+  const voces = [['banda', compas], ['pajaros', trino], ['sala', taza], ['violin', arco], ['campana', bronce], ['tejado', gota], ['trafico', coche], ['pasos', zancada], ['pulso', latido]].map(([k, f]) => ({ k, f, t: -1 }));
   const nivel = {};
   function escribir(desde, hasta) { for (const v of voces) { if (!(nivel[v.k] > .01) || (v.f === arco && nivel.solo)) { v.t = -1; continue; } if (v.t < desde) v.t = desde + (v.f === coche || v.f === taza ? az(.2, 2) : .05); while (v.t < hasta) v.t += v.f(v.t); } }
   function seguir(e, suave = 1.1) {
@@ -129,7 +158,7 @@ const crearSonido = (ctx, salida = ctx.destination) => {
   const nota = (m, v = .12) => { const t = ctx.currentTime + .02; for (const a of [todo, eco]) { tono(a, t, hz(m), v, .006, 2.2); tono(a, t, hz(m) * 2.001, v * .25, .004, 1); } };
   // La coctelera: hielo contra metal, a compás
   const coctelera = (n = 9) => { const t = ctx.currentTime + .1; for (let i = 0; i < n; i++) { const x = t + i * .19 + az(-.01, .01); soplo(todo, x, i % 2 ? 3800 : 2900, 1.6, .2, .012, .09); soplo(eco, x, 5200, 2, .08, .01, .06); for (let k = 0; k < 2; k++) tono(todo, x + az(0, .05), az(2400, 5200), .02, .002, .06); } };
-  return { seguir, escribir, todo, tocar, temblor, latio, unaGota, golpes, nota, coctelera, cajita, beso, salpica, alivio };
+  return { seguir, escribir, todo, tocar, temblor, latio, unaGota, golpes, nota, coctelera, cajita, beso, salpica, alivio, listo };
 };
 
 // El navegador solo deja sonar después de un gesto: un botón pequeño, y también la tecla S
